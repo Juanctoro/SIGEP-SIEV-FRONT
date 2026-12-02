@@ -6,6 +6,18 @@ export const IVA_RATE = 0.19
 export const DELIVERY_OPTIONS = ['Inmediata', '3 días hábiles', '5 días hábiles', '8 días hábiles', '15 días hábiles', '30 días hábiles']
 export const PAYMENT_OPTIONS = ['Contado', 'Contra entrega', '50 % anticipo, 50 % contra entrega', 'Crédito a 30 días', 'Crédito a 60 días']
 
+// Ciclo comercial: borrador → enviada → aprobada | rechazada (igual que el backend).
+export const STATUS_META = {
+  borrador: { label: 'Borrador', tone: 'gray' },
+  enviada: { label: 'Enviada', tone: 'indigo' },
+  aprobada: { label: 'Aprobada', tone: 'green' },
+  rechazada: { label: 'Rechazada', tone: 'orange' },
+}
+export const isLocked = (quote) => quote.status === 'aprobada' || quote.status === 'rechazada'
+
+/** Cambia el estado. Al aprobar, si falta stock responde 409 con error.data.shortages. */
+export const changeQuoteStatus = (id, status) => api(`/api/quotes/${id}/status/`, { method: 'POST', body: { status } })
+
 export const listQuotes = () => api('/api/quotes/')
 export const getQuote = (id) => api(`/api/quotes/${id}/`)
 export const deleteQuote = (id) => api(`/api/quotes/${id}/`, { method: 'DELETE' })

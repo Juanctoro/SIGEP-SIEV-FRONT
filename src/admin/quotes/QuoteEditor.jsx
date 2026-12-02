@@ -7,7 +7,7 @@ import { formatPrice } from '../../market/lib/format'
 import { listProducts } from '../products/productsApi'
 import { Field } from '../ui'
 import { button, cx, inputClass } from '../styles'
-import { DELIVERY_OPTIONS, PAYMENT_OPTIONS, computeTotals, getQuote, saveQuote, searchClients } from './quotesApi'
+import { DELIVERY_OPTIONS, PAYMENT_OPTIONS, STATUS_META, computeTotals, getQuote, isLocked, openQuotePdf, saveQuote, searchClients } from './quotesApi'
 
 const OTHER = '__otro__'
 const EMPTY_CLIENT = { client_type: 'natural', client_document: '', client_name: '', client_email: '', client_phone: '', client_address: '', client_contact: '' }
@@ -210,6 +210,7 @@ function QuoteEditor({ id }) {
   const [items, setItems] = useState([])
   const [products, setProducts] = useState([])
   const [number, setNumber] = useState('')
+  const [closedQuote, setClosedQuote] = useState(null)
   const [load, setLoad] = useState({ status: 'loading', error: '' })
   const [clientMode, setClientMode] = useState('manual')
   const [pickedClient, setPickedClient] = useState(false)
@@ -228,6 +229,7 @@ function QuoteEditor({ id }) {
         setProducts(productList)
         if (quote) {
           setNumber(quote.number)
+          if (isLocked(quote)) setClosedQuote(quote)
           setValues(Object.fromEntries(Object.keys(EMPTY).map((key) => [key, key === 'labor_cost' ? String(Number(quote.labor_cost)) : quote[key] ?? EMPTY[key]])))
           const byId = new Map(productList.map((p) => [p.id, p]))
           setItems(quote.items.map((item) => ({ ...item, stock: byId.get(item.product)?.stock, image: byId.get(item.product)?.image, category: byId.get(item.product)?.category })))
@@ -319,6 +321,27 @@ function QuoteEditor({ id }) {
         <AlertTriangle size={26} className="mb-3 text-[#c4321c]" />
         <p className="mb-4 text-[14px] text-[#5a5d6c]">{load.error}</p>
         <Link to="/admin/cotizaciones" className={button('outline')}>Volver a cotizaciones</Link>
+      </div>
+    )
+  }
+
+  if (closedQuote) {
+    const meta = STATUS_META[closedQuote.status]
+    return (
+      <div className="grid place-items-center rounded-2xl border border-[#e6e7ef] bg-white px-6 py-16 text-center">
+        <span className="mb-4 grid size-14 place-items-center rounded-2xl bg-[#eceefb] text-secundario"><FileCheck2 size={26} /></span>
+        <p className="mb-1 text-[11px] font-bold uppercase tracking-[.16em] text-principal">{closedQuote.number}</p>
+        <h1 className="mb-2 text-[20px] font-semibold">Cotización {meta.label.toLowerCase()}</h1>
+        <p className="mb-6 max-w-md text-[14px] text-[#6c6f7e]">
+          {closedQuote.status === 'aprobada'
+            ? 'Ya fue aprobada y su stock está reservado, así que no se puede editar. Si el alcance cambió, crea una cotización nueva.'
+            : 'Fue rechazada por el cliente y quedó cerrada. Si hay una nueva propuesta, crea otra cotización.'}
+        </p>
+        <div className="flex flex-wrap justify-center gap-2">
+          <button type="button" onClick={() => openQuotePdf(closedQuote).catch((error) => setFailure(error.message))} className={button('outline')}>Ver PDF</button>
+          <Link to="/admin/cotizaciones" className={button('primary')}>Volver a cotizaciones</Link>
+        </div>
+        {failure && <p className="mt-4 text-[13px] text-[#c4321c]" role="alert">{failure}</p>}
       </div>
     )
   }
