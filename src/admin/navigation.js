@@ -1,4 +1,4 @@
-import { FileText, Package } from 'lucide-react'
+import { ArrowRightLeft, FileText, Package } from 'lucide-react'
 
 // Menú del panel. Cada opción declara qué roles la ven; el sidebar filtra con canSee().
 // Cuando el backend exponga roles reales, solo hay que cambiar userRoles().
@@ -7,6 +7,7 @@ export const adminNav = [
     title: 'Gestión',
     items: [
       { to: '/admin/productos', label: 'Productos', description: 'Inventario y catálogo de la tienda', icon: Package, roles: ['admin'] },
+      { to: '/admin/movimientos', label: 'Movimientos', description: 'Entradas, salidas y transferencias', icon: ArrowRightLeft, roles: ['admin'] },
       { to: '/admin/cotizaciones', label: 'Cotizaciones', description: 'Propuestas comerciales', icon: FileText, roles: ['admin'] },
     ],
   },

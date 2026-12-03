@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { AlertTriangle, Boxes, Eye, EyeOff, Layers, PackageSearch, Pencil, Plus, RefreshCw, Search, Trash2, Wallet } from 'lucide-react'
+import { AlertTriangle, ArrowRightLeft, Boxes, Eye, EyeOff, Layers, PackageSearch, Pencil, Plus, RefreshCw, Search, Trash2, Wallet } from 'lucide-react'
 import ProductArt from '../../market/components/ProductArt'
 import { invalidateCatalog } from '../../market/services/catalogService'
 import { fallbackImage } from '../../market/data/fallbackImages'
 import { formatPrice } from '../../market/lib/format'
 import { Badge, ConfirmDialog, Toast } from '../ui'
 import { button, cx, inputClass } from '../styles'
+import MovementDialog from '../movements/MovementDialog'
 import ProductDrawer from './ProductDrawer'
 import { deleteProduct, listProducts } from './productsApi'
 
@@ -49,9 +50,10 @@ function Thumb({ product, size = 'size-12' }) {
   )
 }
 
-function RowActions({ product, onEdit, onDelete }) {
+function RowActions({ product, onEdit, onDelete, onMove }) {
   return (
     <div className="flex justify-end gap-1">
+      <button type="button" onClick={() => onMove(product)} className="grid size-9 place-items-center rounded-lg text-[#5a5d6c] hover:bg-[#e7f6ec] hover:text-[#1d6b37]" aria-label={`Registrar movimiento de ${product.name}`} title="Entrada, salida o transferencia"><ArrowRightLeft size={16} /></button>
       <button type="button" onClick={() => onEdit(product)} className="grid size-9 place-items-center rounded-lg text-[#5a5d6c] hover:bg-[#eceefb] hover:text-secundario" aria-label={`Editar ${product.name}`} title="Editar"><Pencil size={16} /></button>
       <button type="button" onClick={() => onDelete(product)} className="grid size-9 place-items-center rounded-lg text-[#5a5d6c] hover:bg-[#fdecea] hover:text-[#c4321c]" aria-label={`Eliminar ${product.name}`} title="Eliminar"><Trash2 size={16} /></button>
     </div>
@@ -120,6 +122,18 @@ export default function ProductsPage() {
   const filtered = Boolean(query || category || stockFilter !== 'all')
   const clearFilters = () => { setQuery(''); setCategory(''); setStockFilter('all') }
   const closeDrawer = useCallback(() => setDrawer(null), [])
+  const [moving, setMoving] = useState(null)
+  const closeMoving = useCallback(() => setMoving(null), [])
+
+  function handleMoved(movement) {
+    setMoving(null)
+    // El movimiento devuelve el stock y la ubicación resultantes: se actualiza la fila sin recargar todo.
+    setProducts((list) => list.map((p) => (p.id === movement.product
+      ? { ...p, stock: movement.stock_after, location: movement.kind === 'transferencia' ? movement.to_location : p.location, status: movement.stock_after <= p.min_stock ? 'Reponer' : 'OK', inventory_value: String(Number(p.unit_cost) * movement.stock_after) }
+      : p)))
+    invalidateCatalog()
+    setToast({ message: `Movimiento registrado: ${movement.product_name} queda con ${movement.stock_after} en stock.` })
+  }
   const closeToast = useCallback(() => setToast(null), [])
   const cancelDelete = useCallback(() => setToDelete(null), [])
 
@@ -246,7 +260,7 @@ export default function ProductsPage() {
                         {!p.is_published && <span className="inline-flex items-center gap-1 text-[11px] text-[#8a8d9c]"><EyeOff size={12} /> Oculto</span>}
                       </div>
                     </td>
-                    <td className="px-5 py-3"><RowActions product={p} onEdit={(product) => setDrawer({ product })} onDelete={setToDelete} /></td>
+                    <td className="px-5 py-3"><RowActions product={p} onEdit={(product) => setDrawer({ product })} onDelete={setToDelete} onMove={setMoving} /></td>
                   </tr>
                 ))}
               </tbody>
@@ -273,7 +287,7 @@ export default function ProductsPage() {
                 </dl>
                 <div className="flex items-center justify-between border-t border-[#f0f1f6] pt-3">
                   <span className="inline-flex items-center gap-1.5 text-[12px] text-[#6c6f7e]">{p.is_published ? <><Eye size={13} /> Visible</> : <><EyeOff size={13} /> Oculto</>}</span>
-                  <RowActions product={p} onEdit={(product) => setDrawer({ product })} onDelete={setToDelete} />
+                  <RowActions product={p} onEdit={(product) => setDrawer({ product })} onDelete={setToDelete} onMove={setMoving} />
                 </div>
               </li>
             ))}
@@ -281,6 +295,7 @@ export default function ProductsPage() {
         </>
       ))}
 
+      {moving && <MovementDialog products={products} productId={moving.id} onClose={closeMoving} onSaved={handleMoved} />}
       {drawer && <ProductDrawer key={drawer.product?.id ?? 'new'} product={drawer.product} suggestions={suggestions} onClose={closeDrawer} onSaved={handleSaved} />}
 
       {toDelete && (

@@ -10,7 +10,9 @@ export function listProducts() {
 /** Crea (sin id) o actualiza (con id). Se envía multipart para poder adjuntar la imagen. */
 export function saveProduct(id, values, { image = null, removeImage = false } = {}) {
   const form = new FormData()
-  for (const field of PRODUCT_FIELDS) {
+  // Al editar, stock y ubicación no se envían: solo cambian con movimientos de inventario.
+  const fields = id ? PRODUCT_FIELDS.filter((field) => field !== 'stock' && field !== 'location') : PRODUCT_FIELDS
+  for (const field of fields) {
     const value = values[field]
     form.append(field, typeof value === 'boolean' ? String(value) : String(value ?? '').trim())
   }

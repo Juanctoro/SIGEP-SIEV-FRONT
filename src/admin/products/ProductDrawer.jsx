@@ -185,11 +185,11 @@ export default function ProductDrawer({ product, suggestions, onClose, onSaved }
             <ImagePicker product={product} values={values} file={image} onFile={(file) => { setImage(file); if (file) setRemoveImage(false) }} removed={removeImage} onRemove={setRemoveImage} />
           </Section>
 
-          <Section title="Inventario" description="El estado pasa a «Reponer» cuando el stock llega al mínimo.">
-            <Field id="pf-stock" label="Stock" required error={errors.stock}><input {...field('stock')} type="number" min={0} step={1} inputMode="numeric" /></Field>
+          <Section title="Inventario" description={editing ? 'Stock y ubicación cambian solo con movimientos (Entrada, Salida o Transferencia), para que quede historial.' : 'El estado pasa a «Reponer» cuando el stock llega al mínimo. El stock inicial queda registrado como entrada.'}>
+            <Field id="pf-stock" label={editing ? 'Stock actual' : 'Stock inicial'} required error={errors.stock}><input {...field('stock')} type="number" min={0} step={1} inputMode="numeric" readOnly={editing} className={cx(inputClass, editing && 'bg-[#f5f6fa] text-[#6c6f7e]')} /></Field>
             <Field id="pf-min_stock" label="Stock mínimo" required error={errors.min_stock}><input {...field('min_stock')} type="number" min={0} step={1} inputMode="numeric" /></Field>
             <Field id="pf-unit" label="Unidad" required error={errors.unit}><input {...field('unit')} list="pf-units" maxLength={50} autoComplete="off" /></Field>
-            <Field id="pf-location" label="Ubicación" error={errors.location}><input {...field('location')} list="pf-locations" maxLength={150} placeholder="Bodega – Estante A1" autoComplete="off" /></Field>
+            <Field id="pf-location" label="Ubicación" error={errors.location}><input {...field('location')} readOnly={editing} className={cx(inputClass, editing && 'bg-[#f5f6fa] text-[#6c6f7e]')} list="pf-locations" maxLength={150} placeholder="Bodega – Estante A1" autoComplete="off" /></Field>
             <Field id="pf-supplier" label="Proveedor" error={errors.supplier} className="sm:col-span-2"><input {...field('supplier')} list="pf-suppliers" maxLength={150} autoComplete="off" /></Field>
           </Section>
 
