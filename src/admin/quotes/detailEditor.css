@@ -1,0 +1,52 @@
+.quote-detail-editor .ql-toolbar {
+  border-color: #dcdde8;
+  border-radius: 0.5rem 0.5rem 0 0;
+}
+
+.quote-detail-editor .ql-container {
+  border-color: #dcdde8;
+  border-radius: 0 0 0.5rem 0.5rem;
+  font: inherit;
+}
+
+.quote-detail-editor .ql-editor {
+  min-height: 150px;
+  font-size: 14px;
+}
+
+.quote-detail-editor .ql-editor em {
+  font-style: italic;
+  color: inherit;
+}
+
+.quote-detail-editor .ql-editor table {
+  width: 100%;
+  table-layout: fixed;
+}
+
+.quote-detail-editor .ql-editor td {
+  border: 1px solid #dcdde8;
+  padding: 6px;
+  overflow-wrap: anywhere;
+}
+
+.quote-table-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.quote-table-controls button {
+  border: 1px solid #dcdde8;
+  border-radius: 6px;
+  background: white;
+  color: #2d3484;
+  padding: 5px 8px;
+  font-size: 12px;
+}
+
+.quote-table-controls button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}

@@ -8,10 +8,11 @@ import { listProducts } from '../products/productsApi'
 import { Field } from '../ui'
 import { button, cx, inputClass } from '../styles'
 import { DELIVERY_OPTIONS, PAYMENT_OPTIONS, STATUS_META, computeTotals, getQuote, isLocked, openQuotePdf, saveQuote, searchClients } from './quotesApi'
+import DetailEditor from './DetailEditor'
 
 const OTHER = '__otro__'
 const EMPTY_CLIENT = { client_type: 'natural', client_document: '', client_name: '', client_email: '', client_phone: '', client_address: '', client_contact: '' }
-const EMPTY = { ...EMPTY_CLIENT, subject: '', labor_description: '', labor_cost: '', delivery_time: '', payment_terms: '', validity_days: 30, notes: '' }
+const EMPTY = { ...EMPTY_CLIENT, subject: '', detail: '', labor_description: '', labor_cost: '', delivery_time: '', payment_terms: '', validity_days: 30, notes: '' }
 const normalize = (text = '') => String(text).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
 
 function Card({ step, icon: Icon, title, description, action, children }) {
@@ -375,7 +376,10 @@ function QuoteEditor({ id }) {
           </Card>
 
           <Card step={2} icon={FileCheck2} title="Asunto" description="Describe el servicio o suministro que se cotiza.">
-            <Field id="qe-subject" label="Asunto" required error={errors.subject}><input {...field('subject')} maxLength={255} placeholder="Suministro e instalación de tablero de control…" /></Field>
+            <div className="space-y-4">
+              <Field id="qe-subject" label="Asunto" required error={errors.subject}><input {...field('subject')} maxLength={255} placeholder="Suministro e instalación de tablero de control…" /></Field>
+              <Field id="qe-detail" label="Detalle" hint="Opcional" error={errors.detail}><DetailEditor value={values.detail} onChange={(value) => set('detail', value)} error={errors.detail} /></Field>
+            </div>
           </Card>
 
           <Card step={3} icon={PackagePlus} title="Productos" description="Precios del inventario; solo ajustas la cantidad.">
